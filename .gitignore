@@ -1,0 +1,19 @@
+# Large data directories
+output/
+repos/
+tasks/
+
+# Root level log files (per-task logs are in output/)
+gateway_org_log.jsonl
+
+# Sensitive / local config
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db

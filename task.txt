@@ -1,0 +1,44 @@
+# 目标
+
+通过网关抓取claude code跟大模型的交流轨迹
+
+# 项目要求
+
+1. 网关需要将claude code的v1/messages接口转换成v1/chat/completions，支持流式，v1/chat/completions开启include_usage: true
+2. 网关的上游API信息从当前目录./.claude/settings.local.json中获取
+2. gateway_org_log.jsonl需要记录时间戳、类型（request还是response）、请求的详细信息（主要body）
+3. cc_stdout.jsonl每条日志需要记录时间戳
+
+
+# 项目结构
+
+-scripts (脚本）
+|--main.py
+|--gateway.py
+-config
+|--settings.json （适配网关的claude code设置）
+-tasks
+|--swe_bench_lite_tasks.jsonl
+|--swe_bench_pro_tasks.jsonl
+-repos
+|--lite （SWE BENCH LITE所需的代码仓）
+   |--repo1
+   |--repo2
+|--pro (SWE BENCH PRO所需要的代码仓）
+-output
+|--lite
+  |--task1
+    |-- gateway_org_log.jsonl（网关完整日志，记录跟上游request和response）
+    |-- cc_stdout.jsonl （claude CLI完整日志）
+|--pro
+
+
+# 代码逻辑参考
+
+NOTE: 仅供参考
+
+step 1: 获取SWE bench pro或lite任务，保存到tasks目录下，如果已经下载过就不用重复下载
+step 2: 根据任务要求，下载任务所需要的代码仓到repos下
+step 3: 启动网关，查看网关是否启动，如果已经运行则清理进程（根据端口），重启动网关
+step 4: 运行任务，比如subprocess运行“claude --print --dangerously-skip-permissions --settings config/settings.json”，其他所需参数自行补充
+step 5: 任务完成，资源回收，关闭网关进程
